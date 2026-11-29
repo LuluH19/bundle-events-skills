@@ -28,6 +28,7 @@ Utilisez ces skills depuis votre copie locale de l'application Bundle Events. Ch
 | [bundle-supabase-migration](skills/bundle-supabase-migration/SKILL.md) | « Ajoute une colonne user_id à la table bundles. » |
 | [bundle-release](skills/bundle-release/SKILL.md) | « Prépare la release de dev vers main. » ou « Pourquoi le merge dans main n’a publié aucune release ? » |
 | [bundle-pr](skills/bundle-pr/SKILL.md) | « Ouvre la PR de cette branche. » (template rempli, review demandée à Roland-HUON ou LuluH19) |
+| [bundle-pr-comments](skills/bundle-pr-comments/SKILL.md) | « Réponds aux commentaires de review sur ma PR. » (note d'attribution 🤖 en tête de chaque commentaire) |
 | [bundle-tags](skills/bundle-tags/SKILL.md) | « Crée les tags manquants depuis le dernier tag. » |
 
 ## Revue par plusieurs modèles
