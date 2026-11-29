@@ -6,10 +6,12 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function args(argv) {
-  const out = { email: "", bundles: [], yes: false };
+  const out = { email: "", bundles: [], since: "", deleteAccount: false, yes: false };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--email") out.email = (argv[++i] ?? "").trim().toLowerCase();
     else if (argv[i] === "--bundles") out.bundles = (argv[++i] ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+    else if (argv[i] === "--since") out.since = (argv[++i] ?? "").trim();
+    else if (argv[i] === "--delete-account") out.deleteAccount = true;
     else if (argv[i] === "--yes") out.yes = true;
   }
   return out;
@@ -39,11 +41,15 @@ async function findUser(admin, email) {
   return null;
 }
 
+const describe = (t) => `${t.uuid}  ${t.created_at}  ${t.data?.departure?.name ?? "?"} -> ${t.data?.venue?.name ?? "?"}`;
+
 async function main() {
   const opts = args(process.argv.slice(2));
   if (!EMAIL_RE.test(opts.email)) throw new Error("Pass the test address: --email <address>");
   const bad = opts.bundles.filter((u) => !UUID_RE.test(u));
   if (bad.length) throw new Error(`Not trip UUIDs: ${bad.join(", ")}`);
+  const since = opts.since ? Date.parse(opts.since) : NaN;
+  if (opts.since && !Number.isFinite(since)) throw new Error("--since must be an ISO date, e.g. 2026-11-29T18:00:00Z");
 
   const cwd = process.cwd();
   const env = readEnv(cwd);
@@ -54,27 +60,35 @@ async function main() {
   const require = createRequire(join(cwd, "package.json"));
   const { createClient } = require("@supabase/supabase-js");
   const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  const columns = "uuid, created_at, user_id, data";
 
   const user = await findUser(db.auth.admin, opts.email);
-  const lists = [];
-  if (user) lists.push(db.from("bundles").select("uuid, created_at, data").eq("user_id", user.id));
-  lists.push(db.from("bundles").select("uuid, created_at, data").ilike("email", opts.email));
-  if (opts.bundles.length) lists.push(db.from("bundles").select("uuid, created_at, data").in("uuid", opts.bundles));
-  const results = await Promise.all(lists);
-  const failed = results.find((r) => r.error);
+  const reads = [];
+  if (opts.bundles.length) reads.push(db.from("bundles").select(columns).in("uuid", opts.bundles));
+  if (user && Number.isFinite(since)) {
+    reads.push(db.from("bundles").select(columns).eq("user_id", user.id).gte("created_at", new Date(since).toISOString()));
+  }
+  const kept = [];
+  if (user) kept.push(db.from("bundles").select(columns).eq("user_id", user.id));
+  kept.push(db.from("bundles").select(columns).ilike("email", opts.email));
+
+  const [found, others] = await Promise.all([Promise.all(reads), Promise.all(kept)]);
+  const failed = [...found, ...others].find((r) => r.error);
   if (failed) throw new Error(`read bundles: ${failed.error.message}`);
 
   const trips = new Map();
-  for (const r of results) for (const row of r.data ?? []) trips.set(row.uuid, row);
+  for (const r of found) for (const row of r.data ?? []) trips.set(row.uuid, row);
+  const untouched = new Map();
+  for (const r of others) for (const row of r.data ?? []) if (!trips.has(row.uuid)) untouched.set(row.uuid, row);
   const missing = opts.bundles.filter((u) => !trips.has(u));
 
   console.log(`Account ${opts.email}: ${user ? `found (${user.id}), created ${user.created_at}` : "not found"}`);
-  console.log(`Trips to delete: ${trips.size}`);
-  for (const t of trips.values()) {
-    const d = t.data ?? {};
-    console.log(`  ${t.uuid}  ${t.created_at}  ${d.departure?.name ?? "?"} -> ${d.venue?.name ?? "?"}`);
-  }
+  console.log(`Account will be ${user && opts.deleteAccount ? "DELETED" : "kept"}${user && !opts.deleteAccount ? " (pass --delete-account to delete it)" : ""}`);
+  console.log(`Trips to delete (${trips.size}):`);
+  for (const t of trips.values()) console.log(`  ${describe(t)}`);
   if (missing.length) console.log(`Already gone: ${missing.join(", ")}`);
+  console.log(`Trips linked to this account or address that stay (${untouched.size}):`);
+  for (const t of untouched.values()) console.log(`  ${describe(t)}`);
 
   if (!opts.yes) {
     console.log("\nDry run. Run again with --yes to delete.");
@@ -85,15 +99,15 @@ async function main() {
     const { error } = await db.from("bundles").delete().in("uuid", [...trips.keys()]);
     if (error) throw new Error(`delete bundles: ${error.message}`);
   }
-  if (user) {
+  if (user && opts.deleteAccount) {
     const { error } = await db.auth.admin.deleteUser(user.id);
     if (error) throw new Error(`delete account: ${error.message}`);
   }
 
-  const left = await db.from("bundles").select("uuid").in("uuid", [...trips.keys(), ...opts.bundles]);
+  const left = trips.size ? await db.from("bundles").select("uuid").in("uuid", [...trips.keys()]) : { data: [] };
   const stillUser = await findUser(db.auth.admin, opts.email);
-  console.log(`\nDeleted ${trips.size} trip(s)${user ? " and the account" : ""}.`);
-  console.log(`Left: ${left.data?.length ?? "?"} trip(s), account ${stillUser ? "STILL PRESENT" : "gone"}.`);
+  console.log(`\nDeleted ${trips.size} trip(s)${user && opts.deleteAccount ? " and the account" : ""}.`);
+  console.log(`Left from the deleted list: ${left.data?.length ?? "?"} trip(s). Account ${stillUser ? "present" : "gone"}.`);
 }
 
 main().catch((e) => {

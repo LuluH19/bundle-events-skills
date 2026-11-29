@@ -45,15 +45,22 @@ You may not:
 
 ## Keep a log of what the test creates
 
-Write every artefact to a file in the scratchpad as you go:
+Write every artefact to a file in the scratchpad as you go, starting with the
+UTC time the test begins:
 
 - the trip UUIDs, taken from the `POST /api/bundles` responses or the
   `/{uuid}/…` URLs;
-- whether the test account was created, and the pseudo you chose;
+- whether the test created the account, and the pseudo you chose;
 - the e-mails received, by subject.
 
 The cleanup works from this log. If you lose it, the account can still be
 found by its address, but trips created while signed out cannot.
+
+Before signing up, run the cleanup script without `--yes` to see whether the
+address already has an account or trips. Those belong to the user: never
+delete them. If an account already exists, ask the user in the chat whether
+you may delete it to test the sign-up, or test sign-in and the password
+reset on it instead.
 
 ## What to test
 
@@ -108,14 +115,16 @@ At the end, even when the test failed half way:
 2. From the app folder, list what will be deleted:
 
    ```sh
-   node <skill-dir>/scripts/cleanup-test-account.mjs --email <test address> --bundles <uuid,uuid,…>
+   node <skill-dir>/scripts/cleanup-test-account.mjs --email <test address> --since <test start, UTC ISO> --bundles <uuid,uuid,…> [--delete-account]
    ```
 
-   It prints the test account, the trips linked to it or to its address, and
-   the extra UUIDs you pass. Read the list: everything on it must come from
-   your log.
-3. Run it again with `--yes` to delete the trips and the account, and check
-   it reports nothing left.
+   It deletes only the UUIDs you pass and the account's trips created since
+   the test started, and the account only with `--delete-account`: pass it
+   only when the test created the account. It also lists the trips of that
+   account or address that it keeps. Read both lists: everything to delete
+   must come from your log.
+3. Run it again with `--yes`, and check it reports nothing left from the
+   deleted list.
 4. Delete the scratchpad file that held the password, and close the browser
    tabs you opened.
 5. Leave the e-mails in the inbox unless the user asks you to delete them.
