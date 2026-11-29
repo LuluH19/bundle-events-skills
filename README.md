@@ -24,6 +24,8 @@ Utilisez ces skills depuis votre copie locale de l'application Bundle Events. Ch
 | [bundle-security](skills/bundle-security/SKILL.md) | « Relis cette PR côté sécurité : fuite de clé, routes, Supabase. » ou « Lance un exercice red team contre l'app en local. » |
 | [bundle-news](skills/bundle-news/SKILL.md) | « Crée deux actus sur l'actualité des festivals et des trains. » |
 | [bundle-seo-posthog](skills/bundle-seo-posthog/SKILL.md) | « Quels articles attirent des visiteurs qui composent un voyage ? » |
+| [bundle-seo-google](skills/bundle-seo-google/SKILL.md) | « Quels articles ont beaucoup d’impressions et peu de clics dans Google ? » |
+
 
 | [bundle-ui](skills/bundle-ui/SKILL.md) | « Ajoute une fenêtre pour choisir le nombre de voyageurs, en partant d'un composant 21st.dev. » |
 | [bundle-map-rendering](skills/bundle-map-rendering/SKILL.md) | « Le tracé du retour n'apparaît pas sur la carte. » |
