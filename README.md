@@ -18,6 +18,7 @@ Utilisez ces skills depuis votre copie locale de l'application Bundle Events. Ch
 | [bundle-event-search](skills/bundle-event-search/SKILL.md) | « Le Zénith apparaît deux fois dans la recherche d'événements. » |
 | [bundle-share-email](skills/bundle-share-email/SKILL.md) | « L'e-mail de partage n'arrive jamais en production. » |
 | [bundle-env-check](skills/bundle-env-check/SKILL.md) | « Les événements marchent en local, mais Ticketmaster n'est jamais utilisé sur Vercel. » |
+| [bundle-site-test](skills/bundle-site-test/SKILL.md) | « Teste tout le site avant ce soir, compte compris, avec mon adresse de test. » (vrais voyages, inscription, connexion, mot de passe oublié, puis suppression du compte et des voyages de test) |
 | [bundle-e2e-flow](skills/bundle-e2e-flow/SKILL.md) | « Ajoute un test Playwright pour le changement d'hôtel. » |
 | [bundle-analytics-event](skills/bundle-analytics-event/SKILL.md) | « Suis les clics sur le nouveau bouton de réservation d'hôtel. » |
 | [bundle-route-guard](skills/bundle-route-guard/SKILL.md) | « Ajoute un timeout et des contrôles d'entrée à /api/trains/search. » |
