@@ -7,7 +7,9 @@ case "${1:-}" in
   claude) dest="$HOME/.claude/skills" ;;
   codex) dest="$HOME/.agents/skills"; old="${CODEX_HOME:-$HOME/.codex}/skills" ;;
   cursor) dest="$HOME/.cursor/skills" ;;
-  *) echo 'Usage: ./install.sh {claude|codex|cursor} [bundle-skill ...]' >&2; exit 2 ;;
+  # Gemini CLI reads ~/.agents/skills as an alias of ~/.gemini/skills, like Codex.
+  gemini) dest="$HOME/.agents/skills" ;;
+  *) echo 'Usage: ./install.sh {claude|codex|cursor|gemini} [bundle-skill ...]' >&2; exit 2 ;;
 esac
 shift
 if [ "$#" -eq 0 ]; then

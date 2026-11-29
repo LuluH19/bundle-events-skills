@@ -51,7 +51,7 @@ Clonez le dépôt une fois, puis choisissez votre agent. L'installeur crée des 
 ```sh
 git clone https://github.com/LuluH19/bundle-events-skills.git
 cd bundle-events-skills
-./install.sh claude   # ou codex ou cursor
+./install.sh claude   # ou codex, cursor ou gemini
 ```
 
 | Agent | Dossier des skills |
@@ -59,6 +59,7 @@ cd bundle-events-skills
 | `claude` | `~/.claude/skills` |
 | `codex` | `~/.agents/skills` |
 | `cursor` | `~/.cursor/skills` |
+| `gemini` | `~/.agents/skills` (Gemini CLI le lit comme `~/.gemini/skills`, et Codex aussi : une seule installation sert aux deux) |
 
 Pour n'installer que certains skills, donnez leurs noms :
 
