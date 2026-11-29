@@ -25,6 +25,8 @@ Utilisez ces skills depuis votre copie locale de l'application Bundle Events. Ch
 | [bundle-news](skills/bundle-news/SKILL.md) | « Crée deux actus sur l'actualité des festivals et des trains. » |
 | [bundle-seo-posthog](skills/bundle-seo-posthog/SKILL.md) | « Quels articles attirent des visiteurs qui composent un voyage ? » |
 | [bundle-seo-google](skills/bundle-seo-google/SKILL.md) | « Quels articles ont beaucoup d’impressions et peu de clics dans Google ? » |
+| [bundle-seo-technical](skills/bundle-seo-technical/SKILL.md) | « Vérifie l’indexabilité des articles et le sitemap sur cette preview. » |
+
 
 
 | [bundle-ui](skills/bundle-ui/SKILL.md) | « Ajoute une fenêtre pour choisir le nombre de voyageurs, en partant d'un composant 21st.dev. » |
