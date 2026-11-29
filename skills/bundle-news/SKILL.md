@@ -54,8 +54,9 @@ French, tutoiement, short sentences, the traveller's words (see docs/design/desi
 
 - Read the lead on its own. It should answer the reader’s planning question with the most useful verified detail, such as dates, location or when tickets go on sale.
 - Give each section enough context to stand on its own. Name the organiser or operator in the sentence with a consequential claim, and include the date or period that applies to prices, numbers and availability.
-- Replace generic introductions and repeated conclusions with sourced details that help the reader decide when to leave, where to stay or how to get home. Keep tips specific to the event or journey and distinguish confirmed information from an estimate.
-- Check the visible byline and sources. When updating an article, correct the affected claims and their references before changing `updatedAt`.
+- Check the visible « Équipe Bundle Events » byline, publication date and sources. Add a short note on how the information was verified when the method affects how readers should use it, for example which operators’ timetables were compared and on what date. If AI assisted the work and that matters to understanding how the article was produced, describe its actual role. Mention human review or first-hand experience only when it occurred.
+- Read the French aloud. Remove stock phrases such as « Que tu sois… », generic superlatives and paragraphs that repeat the lead. Replace them with verified details that help the reader decide when to leave, where to stay or how to get home. Distinguish confirmed information from estimates.
+- Recheck time-sensitive claims just before opening the PR. Set `updatedAt` after a material correction or update, such as a changed date, price or sale status, and update the supporting sources at the same time.
 
 Editorial review inspired by [seo-content](https://github.com/AgriciDaniel/claude-seo/tree/main/skills/seo-content).
 
@@ -69,5 +70,4 @@ fact with its source so the reviewer can check it. Never merge it yourself.
 
 ## Later edits
 
-If a fact changes after publication, edit the article, fix the text and set `updatedAt`
-instead of writing a new one. Do not delete old articles: their URLs keep ranking.
+If a fact changes after publication, update the existing article at the same URL. Do not delete old articles: their URLs keep ranking.
