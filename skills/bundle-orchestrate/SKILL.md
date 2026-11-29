@@ -1,6 +1,6 @@
 ---
 name: bundle-orchestrate
-description: Trigger this if the user says 'orchestrate', or asks to take a Bundle Events issue or feature all the way to a draft PR.
+description: Trigger this if the user says 'orchestrate', or asks to take a Bundle Events issue or feature all the way to a draft PR, or asks to build a new Bundle Events feature that will need a PR, even without naming this skill. Not for a question, a docs change or a small fix.
 ---
 
 # Bundle orchestrate
