@@ -1,6 +1,6 @@
 ---
 name: bundle-babysit-pr
-description: Trigger this if the user says 'babysit', or asks to watch or monitor a Bundle Events PR.
+description: Trigger this if the user says 'babysit', or asks to watch or monitor a Bundle Events PR, or after a Bundle Events PR is opened and the user wants it ready to merge. In the Bundle Events repos, use this instead of a generic babysit-pr skill.
 ---
 
 # Bundle babysit pr

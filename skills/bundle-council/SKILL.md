@@ -1,6 +1,6 @@
 ---
 name: bundle-council
-description: Trigger this if the user says 'council'.
+description: Trigger this if the user says 'council' while working on Bundle Events, or asks several models to review a Bundle Events change. In the Bundle Events repos, use this instead of a generic council skill.
 ---
 
 # Bundle council

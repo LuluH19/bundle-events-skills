@@ -1,6 +1,6 @@
 ---
 name: bundle-security
-description: Use before opening or reviewing any Bundle Events PR, when a secret or API key may be exposed, when adding or changing an API route, or to run a red-team exercise against our own running app. Covers the secret-leak gate, the server/client boundary, route handlers, Supabase and the red-team playbooks.
+description: Use before opening or reviewing any Bundle Events PR, when a secret or API key may be exposed, or to run a red-team exercise against our own running app. Covers the secret-leak gate, the server/client boundary, open redirects and SSRF in routes, Supabase and the red-team playbooks. For timeouts and input validation on an API route, use bundle-route-guard.
 ---
 
 # Bundle security
@@ -38,13 +38,10 @@ bypasses Row Level Security) lives in src/lib/supabase/server.ts and must never 
 Component or a `NEXT_PUBLIC_` path. A route must not echo an env var or a raw upstream error
 back to the client.
 
-**3. Route handlers.** For every new or changed route under src/app/api, check: inputs are
-validated and bounded before use (guard `request.json()` in a try/catch and reject a bad
-shape with 400, as src/app/api/bundles/route.ts does; validate ids with `isUuid`, coordinates
-and dates as numbers/ISO); a timeout on every outbound `fetch` (see bundle-route-guard);
-errors log server-side but return a generic message. The booking routes
+**3. Route handlers.** Inputs, timeouts, rate limits and generic error bodies follow
+bundle-route-guard; check here only what an attacker can turn against us. The booking routes
 (src/app/api/booking/{train,bus}/route.ts) build and `redirect()` to an external URL from
-user input — keep the host fixed (Trainline, FlixBus, Google Maps), never redirect to an
+user input: keep the host fixed (Trainline, FlixBus, Google Maps), never redirect to an
 arbitrary attacker-supplied URL (open redirect), and treat any server-side fetch of a
 user-controlled URL as SSRF: no internal hosts, no `169.254.169.254`.
 
@@ -61,8 +58,8 @@ the service role bypasses RLS.
 **6. Dependencies.** CI runs `npm audit --audit-level=high`; keep the lockfile and the
 Dependabot PRs moving. Adding a dependency is a security decision — justify it in the PR.
 
-**Gap to close:** CI has no secret scanner. Proposing a `gitleaks` step in
-.github/workflows/ci.yml is the highest-value fix for our recurring key-in-clear problem.
+CI runs the same scan on every PR (the Secret Scan job, `gitleaks/gitleaks-action`), so a
+local scan before pushing is about catching the key before it reaches the remote history.
 
 ## Red team — exercise our own defence
 

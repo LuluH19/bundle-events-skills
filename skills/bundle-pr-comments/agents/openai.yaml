@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bundle PR Comments"
+  short_description: "Format agent-authored GitHub PR comments"
+  default_prompt: "Use $bundle-pr-comments when posting this comment on my behalf."
