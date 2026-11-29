@@ -50,7 +50,16 @@ French, tutoiement, short sentences, the traveller's words (see docs/design/desi
 - `sources`: 2 to 4, https, title as published, the outlet as `publisher`, official first.
 - `publishedAt`: today in Europe/Paris, `AAAA-MM-JJ`.
 
-## 4. Check, then open the PR
+## 4. Review the draft
+
+- Read the lead on its own. It should answer the reader’s planning question with the most useful verified detail, such as dates, location or when tickets go on sale.
+- Give each section enough context to stand on its own. Name the organiser or operator in the sentence with a consequential claim, and include the date or period that applies to prices, numbers and availability.
+- Replace generic introductions and repeated conclusions with sourced details that help the reader decide when to leave, where to stay or how to get home. Keep tips specific to the event or journey and distinguish confirmed information from an estimate.
+- Check the visible byline and sources. When updating an article, correct the affected claims and their references before changing `updatedAt`.
+
+Editorial review inspired by [seo-content](https://github.com/AgriciDaniel/claude-seo/tree/main/skills/seo-content).
+
+## 5. Check, then open the PR
 
 Run `npx vitest run src/__tests__/news.test.ts`: it loads every real file and fails on a
 bad slug, length, date, missing `h2` or fewer than two sources. Then `npx tsc --noEmit` and
