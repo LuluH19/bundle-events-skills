@@ -20,6 +20,7 @@ Utilisez ces skills depuis votre copie locale de l'application Bundle Events. Ch
 | [bundle-env-check](skills/bundle-env-check/SKILL.md) | « Les événements marchent en local, mais Ticketmaster n'est jamais utilisé sur Vercel. » |
 | [bundle-e2e-flow](skills/bundle-e2e-flow/SKILL.md) | « Ajoute un test Playwright pour le changement d'hôtel. » |
 | [bundle-analytics-event](skills/bundle-analytics-event/SKILL.md) | « Suis les clics sur le nouveau bouton de réservation d'hôtel. » |
+| [bundle-posthog](skills/bundle-posthog/SKILL.md) | « Appelle PostHog et fais un point complet sur les données importantes de Bundle Events (trafic, funnel, réservations, erreurs, logs API). » |
 | [bundle-route-guard](skills/bundle-route-guard/SKILL.md) | « Ajoute un timeout et des contrôles d'entrée à /api/trains/search. » |
 | [bundle-security](skills/bundle-security/SKILL.md) | « Relis cette PR côté sécurité : fuite de clé, routes, Supabase. » ou « Lance un exercice red team contre l'app en local. » |
 | [bundle-news](skills/bundle-news/SKILL.md) | « Crée deux actus sur l'actualité des festivals et des trains. » |
