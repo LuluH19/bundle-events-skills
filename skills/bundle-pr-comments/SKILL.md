@@ -9,7 +9,6 @@ Prefix every agent-authored comment left on the user's behalf with this GitHub
 note callout:
 
 ```md
-
 Actual comment starts here.
 ```
 

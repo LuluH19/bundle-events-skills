@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bundle Release"
+  short_description: "Ship Bundle Events from dev to main"
+  default_prompt: "Use $bundle-release to ship Bundle Events from dev to main."

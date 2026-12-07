@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bundle PostHog"
+  short_description: "Bundle Events health report from PostHog"
+  default_prompt: "Use $bundle-posthog to build a health and analytics report for Bundle Events."

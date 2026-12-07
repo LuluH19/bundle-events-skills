@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bundle Orchestrate"
+  short_description: "Take a Bundle Events feature to a draft PR"
+  default_prompt: "Use $bundle-orchestrate to take this feature all the way to a draft PR."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bundle Tags"
+  short_description: "Tag user-visible Bundle Events milestones"
+  default_prompt: "Use $bundle-tags to create the missing version tags since the last release."

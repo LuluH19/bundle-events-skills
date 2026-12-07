@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bundle PR"
+  short_description: "Push the branch and open a filled Bundle Events PR"
+  default_prompt: "Use $bundle-pr to push this branch and open its PR."
