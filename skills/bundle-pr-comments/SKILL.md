@@ -9,6 +9,8 @@ Prefix every agent-authored comment left on the user's behalf with this GitHub
 note callout:
 
 ```md
+> [!NOTE]
+> 🤖 **<model> responding on behalf of <user>**
 
 Actual comment starts here.
 ```
