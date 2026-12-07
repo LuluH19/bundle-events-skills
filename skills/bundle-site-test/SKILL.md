@@ -120,11 +120,19 @@ At the end, even when the test failed half way:
 
    It deletes only the UUIDs you pass and the account's trips created since
    the test started, and the account only with `--delete-account`: pass it
-   only when the test created the account. It also lists the trips of that
-   account or address that it keeps. Read both lists: everything to delete
-   must come from your log.
+   only when the test created the account. A passed UUID linked to another
+   account or address is refused and listed apart. It also lists the trips
+   of that account or address that it keeps. Read every list: everything to
+   delete must come from your log.
+
+   The script reads `SUPABASE_URL` from the `.env` of the folder you run it
+   in, and prints that host first. Check it is the Supabase project of the
+   site you tested: a preview or production can use another one. If your
+   UUIDs show as « Not found in <host> », you are on the wrong project and
+   nothing was deleted.
 3. Run it again with `--yes`, and check it reports nothing left from the
-   deleted list.
+   deleted list. It exits with an error if a trip or the account is still
+   there, or if that check fails.
 4. Delete the scratchpad file that held the password, and close the browser
    tabs you opened.
 5. Leave the e-mails in the inbox unless the user asks you to delete them.

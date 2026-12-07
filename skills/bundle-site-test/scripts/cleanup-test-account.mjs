@@ -60,7 +60,8 @@ async function main() {
   const require = createRequire(join(cwd, "package.json"));
   const { createClient } = require("@supabase/supabase-js");
   const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-  const columns = "uuid, created_at, user_id, data";
+  const host = new URL(url).host;
+  const columns = "uuid, created_at, user_id, email, data";
 
   const user = await findUser(db.auth.admin, opts.email);
   const reads = [];
@@ -70,23 +71,33 @@ async function main() {
   }
   const kept = [];
   if (user) kept.push(db.from("bundles").select(columns).eq("user_id", user.id));
-  kept.push(db.from("bundles").select(columns).ilike("email", opts.email));
+  kept.push(db.from("bundles").select(columns).eq("email", opts.email));
 
   const [found, others] = await Promise.all([Promise.all(reads), Promise.all(kept)]);
   const failed = [...found, ...others].find((r) => r.error);
   if (failed) throw new Error(`read bundles: ${failed.error.message}`);
 
+  // A passed UUID is deleted only if nothing ties it to another account or address.
+  const ours = (row) =>
+    (row.user_id == null || row.user_id === user?.id) &&
+    (row.email == null || row.email.toLowerCase() === opts.email);
   const trips = new Map();
-  for (const r of found) for (const row of r.data ?? []) trips.set(row.uuid, row);
+  const refused = new Map();
+  for (const r of found) for (const row of r.data ?? []) (ours(row) ? trips : refused).set(row.uuid, row);
   const untouched = new Map();
   for (const r of others) for (const row of r.data ?? []) if (!trips.has(row.uuid)) untouched.set(row.uuid, row);
-  const missing = opts.bundles.filter((u) => !trips.has(u));
+  const missing = opts.bundles.filter((u) => !trips.has(u) && !refused.has(u));
 
+  console.log(`Supabase project: ${host}`);
   console.log(`Account ${opts.email}: ${user ? `found (${user.id}), created ${user.created_at}` : "not found"}`);
   console.log(`Account will be ${user && opts.deleteAccount ? "DELETED" : "kept"}${user && !opts.deleteAccount ? " (pass --delete-account to delete it)" : ""}`);
   console.log(`Trips to delete (${trips.size}):`);
   for (const t of trips.values()) console.log(`  ${describe(t)}`);
-  if (missing.length) console.log(`Already gone: ${missing.join(", ")}`);
+  if (refused.size) {
+    console.log(`Refused, linked to another account or address (${refused.size}):`);
+    for (const t of refused.values()) console.log(`  ${describe(t)}  user_id=${t.user_id ?? "-"}  email=${t.email ?? "-"}`);
+  }
+  if (missing.length) console.log(`Not found in ${host}: ${missing.join(", ")}`);
   console.log(`Trips linked to this account or address that stay (${untouched.size}):`);
   for (const t of untouched.values()) console.log(`  ${describe(t)}`);
 
@@ -105,9 +116,11 @@ async function main() {
   }
 
   const left = trips.size ? await db.from("bundles").select("uuid").in("uuid", [...trips.keys()]) : { data: [] };
+  if (left.error) throw new Error(`check deleted bundles: ${left.error.message}`);
   const stillUser = await findUser(db.auth.admin, opts.email);
   console.log(`\nDeleted ${trips.size} trip(s)${user && opts.deleteAccount ? " and the account" : ""}.`);
-  console.log(`Left from the deleted list: ${left.data?.length ?? "?"} trip(s). Account ${stillUser ? "present" : "gone"}.`);
+  console.log(`Left from the deleted list: ${left.data.length} trip(s). Account ${stillUser ? "present" : "gone"}.`);
+  if (left.data.length || (user && opts.deleteAccount && stillUser)) process.exitCode = 1;
 }
 
 main().catch((e) => {
