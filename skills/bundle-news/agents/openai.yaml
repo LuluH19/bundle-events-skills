@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bundle News"
+  short_description: "Write two fact-checked news articles and open a PR"
+  default_prompt: "Use $bundle-news to write two fact-checked news articles and open a PR."

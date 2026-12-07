@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bundle Babysit PR"
+  short_description: "Watch a Bundle Events PR until it is ready to merge"
+  default_prompt: "Use $bundle-babysit-pr to watch this PR through CI and review until it is ready to merge."

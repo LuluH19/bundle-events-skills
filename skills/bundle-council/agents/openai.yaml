@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bundle Council"
+  short_description: "Multi-model review of a Bundle Events change"
+  default_prompt: "Use $bundle-council to have several models review this change."
