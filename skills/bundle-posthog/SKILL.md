@@ -10,15 +10,14 @@ Read `docs/features/analytics.md`, `src/lib/posthog-logs.ts`, and `src/config/si
 ## Connect and query
 
 1. **PostHog MCP (preferred):** Confirm the active project is Bundle Events, then inspect the two pinned dashboards (`Bundle Events : Trafic`, `Bundle Events : Comportement`) and run queries. Prefer PostHog's typed query tools (`query-trends`, `query-funnel`, `query-retention`, `query-lifecycle`, `query-paths`) for standard product analytics; use `execute-sql` (HogQL) for multi-event summaries, custom breakdowns, error grouping, and OpenTelemetry logs.
-2. **REST / HogQL API fallback:** Only if MCP is unavailable and a read-only personal API key (`POSTHOG_PERSONAL_API_KEY`) and project ID (`POSTHOG_PROJECT_ID`) are available in the environment. Derive the EU app host from `POSTHOG_HOST` (`https://eu.i.posthog.com` -> `https://eu.posthog.com`) and call `POST https://eu.posthog.com/api/projects/<project_id>/query/` with `Authorization: Bearer <key>`. Never use `POSTHOG_PROJECT_TOKEN` (ingestion-only, cannot read queries) and never print secrets.
-3. **No access:** State exactly what is missing (PostHog MCP connection, or `POSTHOG_PERSONAL_API_KEY` + `POSTHOG_PROJECT_ID`) and output the ready-to-run HogQL queries or PostHog insight definitions for the requested pillars.
+2. **No MCP access:** Say so, and output the ready-to-run HogQL queries or insight definitions for the requested pillars. Do not call the REST API with the app's environment variables: `POSTHOG_PERSONAL_API_KEY` is a `person:write` key the app uses to delete people, and `POSTHOG_PROJECT_TOKEN` can only ingest.
 
 ## Bundle Events data hygiene (mandatory)
 
 - **Production host only:** Verify observed `$host` values first and filter to the production host from `src/config/site.ts` (currently `bundleevent.me`). Exclude `localhost`, `127.0.0.1`, private IPs, and Vercel preview hosts (`*.vercel.app`).
 - **Period:** Default to the last 28 complete days in `Europe/Paris` compared against the preceding 28 complete days, unless the user names another range (e.g. 7d, 14d, since a release tag).
-- **Consent caveat:** `src/instrumentation-client.ts` initializes PostHog only when cookie `be-consent` is `granted`. Client metrics measure consented visitors only, never total site traffic (Vercel Web Analytics tracks cookieless traffic).
-- **Anonymous users:** The app never calls `posthog.identify`, even for signed-in accounts. Count journeys by `$session_id` and note browser-scoped identity limits on unique visitors and retention.
+- **Consent caveat:** The app loads PostHog only for visitors who accepted audience measurement. Client metrics measure consented visitors, never total site traffic.
+- **Identity:** Signed-in visitors who consented are identified by their account UUID; everyone else is anonymous and counted per browser. Unique visitors and retention therefore mix the two. Report identified people separately (`is_identified = true`) when it matters, and never output account UUIDs.
 - **URL privacy and normalization:** Strip query strings when grouping public pages (`/`, `/evenements`, `/actualites`, `/actualites/*`), collapse shared trip routes (`/<uuid>/*`) to `/:bundle`, and never output individual bundle UUIDs.
 - **Data gaps:** Flag small samples (`n < 30`) and historical property rollouts (properties added later, such as `city`, `source`, `venue_provider`, appear empty/`null` before deployment).
 
@@ -31,24 +30,25 @@ Pull all seven pillars for a full snapshot, or focus on the pillars the user ask
 - Breakdowns: `$channel_type`, `$referring_domain`, UTM (`$entry_utm_source`, `$entry_utm_campaign`), normalized `$entry_pathname`, geography (`$geoip_country_code`, `$geoip_city_name`), `$device_type`, and `$browser`.
 
 ### 2. Core booking funnel and retention (`Bundle Events : Comportement`)
-- Primary 1-day session funnel: `$pageview` on `/` -> `venue_selected` -> `departure_selected` -> `bundle_composed` -> outbound booking click (`transport_booking_opened` or `hotel_booking_opened`). Also report `booking_marked` (`item`: `outbound` | `hotel` | `return`, `booked`) as self-reported booking completion.
+- Use the steps and window of « Parcours de réservation » in `docs/features/analytics.md`. Do not add `venue_selected` or `departure_selected` as steps: they happen in any order and can be prefilled, so an ordered funnel drops real conversions. Report them separately.
 - Funnel conversion broken down by `$channel_type` / `$referring_domain` and `$device_type`.
 - Weekly retention of bundle creators: first `bundle_composed` -> returning `$pageview`.
 
 ### 3. Search, trip composition, and customization
-- **Discovery:** `venue_selected` by `source` (`search`, `home_ideas`, `events_page`), `venue_provider` (`ticketmaster`, `mapbox`, `osm`, `address`, `opendata`), top `city`, and `has_date`; `departure_selected` by `source` (`search`, `geolocation`, `geolocation_auto`, `home_address`, `home_address_auto`); `event_ideas_filtered` by `city` and `category`.
-- **Trip shape:** `dates_selected` (`round_trip`, `same_day`, `nights`, `has_arrive_by`, `has_leave_after`) and `bundle_composed` (`round_trip`, `same_day`, `hotel_nights`, `city`, `venue_provider`, `outbound_mode`, `return_mode`, `preference`, plus median/mean `estimated_total_eur` excluding `null`).
-- **Customization:** `preference_selected` (`fast`, `cheap`, `green`); `travel_option_selected` (`direction`, `transport_mode`); `transport_filter_changed` (`direction`, `modes`, `results` — flag zero-result filters where `results = 0`); `hotel_selected` (`has_price`, `has_rating`); `hotel_opt_in` (`enabled`); `hotel_availability_opened` (`provider`).
+Take events and properties from the « Recherche » and « Voyage » tables of the doc. Answer:
+- **Discovery:** How do visitors find their event and set their departure (separate clicks from prefilled values)? How many searches end with no result, an error, or suggestions but no selection?
+- **Trip shape:** Which cities, transport modes, durations, and estimated totals (median, excluding `null`)?
+- **Customization:** What do visitors change after the first proposal? Flag transport filters that return zero results.
 
 ### 4. Outbound booking clicks (partner attribution)
-- `transport_booking_opened` by `provider`, `transport_mode`, `booking_type` (`round_trip`, `one_way`), and `direction`.
-- `hotel_booking_opened` by `provider`.
-- State explicitly that these events measure outbound clicks to booking partners, not confirmed transactions.
+- Take events from the « Réservation » table. Break clicks down by provider, transport mode, and direction.
+- State explicitly that these events measure outbound clicks to booking partners, not confirmed transactions. « J'ai réservé » is self-reported.
 
 ### 5. Sharing, re-entry, accounts, and feedback
-- **Sharing & saving:** `bundle_link_copied`, `bundle_shared`, `bundle_email_saved` (check `email_sent = false` rate), `bundle_opened` (`step`, `round_trip`), and `bundle_saved_to_account`.
-- **Accounts & home address:** `signup_link_requested` -> `signup_completed` (`remember`), `login_succeeded` (`remember`), `password_reset_requested` -> `password_reset_completed`, `password_changed`, `profile_updated`, `home_address_saved`, `home_address_deleted`.
-- **Feedback:** `feedback_quiz_opened` by `source` (`floating_button`, `end_popup`).
+Take events from the « Partage et sauvegarde » table, and account events from the introduction of the doc. Answer:
+- **Sharing:** Which share methods are used, from which step, and how often are shared trips reopened? What share of `bundle_email_saved` has `email_sent = false`?
+- **Accounts:** How many sign-up requests are completed, by method? How many password resets are completed?
+- **Feedback:** Where is the quiz opened from?
 
 ### 6. UX friction, JS errors, and Web Vitals
 - **Frustration:** `$rageclick` and `$dead_click` grouped by normalized `$pathname` (collapse UUIDs to `/:bundle`).
@@ -60,7 +60,7 @@ Pull all seven pillars for a full snapshot, or focus on the pillars the user ask
 Query PostHog's **Logs** data plane (logger `posthog-bundle-events` from `src/lib/posthog-logs.ts`) — these never appear in the `events` table and are **not** gated by cookie consent:
 - **`External API degraded` (`WARN`):** Group by `api.provider`, `api.degraded_reason` (`error` | `quota` | `circuit_open`), and `api.served_stale` (`true`/`false`). Highlight uncached failures (`api.served_stale = false`) first.
 - **`Bundle saved` (`bundle.operation = create`):** Compare server-side bundle creations against client `bundle_composed` to estimate consented capture coverage.
-- **`Bundle link email requested` (`bundle.operation = email_link`):** Check `email.delivery_succeeded` (`true`/`false`) for true email delivery health.
+- **`Bundle link email requested` (`bundle.operation = email_link`):** `email.delivery_succeeded = true` means Brevo accepted the email, not that it reached the inbox. `false` means it was refused or Brevo is not configured.
 
 ## Output format
 
