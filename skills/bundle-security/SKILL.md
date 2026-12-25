@@ -88,6 +88,6 @@ fix and re-run:
 
 For each confirmed finding: fix it on a branch, add a regression test in the style of
 src/__tests__/hotfix-security.test.ts (or a Playwright case via bundle-e2e-flow), update the
-relevant docs/, and have it re-checked with bundle-review or bundle-council. When you meet a
+relevant docs/, and have it re-checked with bundle-review. When you meet a
 new weakness class, add a line to the blue-team list above in the same PR, so the gate grows
 with each attack we survive.

@@ -1,14 +1,12 @@
 # Skills d'agent pour Bundle Events
 
-Utilisez ces skills depuis votre copie locale de l'application Bundle Events. Chacun fonctionne seul, sauf `bundle-orchestrate`, qui en appelle d'autres.
+Utilisez ces skills depuis votre copie locale de l'application Bundle Events. Certains en appellent d'autres.
 
 | Skill | Exemple de demande |
 | --- | --- |
 | [bundle-fare-check](skills/bundle-fare-check/SKILL.md) | « Quand je passe en aller simple, le récapitulatif affiche encore un prix aller-retour. Corrige le total. » |
 | [bundle-review](skills/bundle-review/SKILL.md) | « Relis cette branche et cherche les régressions à l'ouverture d'un ancien bundle partagé. » |
 | [bundle-babysit-pr](skills/bundle-babysit-pr/SKILL.md) | « Babysit ma PR sur le repli des hôtels jusqu'à ce qu'elle soit prête. » |
-| [bundle-orchestrate](skills/bundle-orchestrate/SKILL.md) | « Orchestrate cette issue jusqu'à une PR draft. » |
-| [bundle-council](skills/bundle-council/SKILL.md) | « Council : relis cette branche avant que j'ouvre la PR. » |
 | [bundle-api-cache](skills/bundle-api-cache/SKILL.md) | « Fais passer le nouvel appel SNCF par le cache partagé. » |
 | [bundle-new-provider](skills/bundle-new-provider/SKILL.md) | « Ajoute Eventbrite comme source d'événements après OpenAgenda. » |
 | [bundle-snapshot-field](skills/bundle-snapshot-field/SKILL.md) | « Enregistre le nombre de voyageurs dans le voyage sans casser les anciens liens. » ou « Mon hôtel reste sélectionné jusqu'à ce que je partage le bundle. » |
@@ -16,8 +14,6 @@ Utilisez ces skills depuis votre copie locale de l'application Bundle Events. Ch
 | [bundle-transport-routing](skills/bundle-transport-routing/SKILL.md) | « Pourquoi n'y a-t-il pas de train entre Lyon et Grenoble ? » |
 | [bundle-hotels](skills/bundle-hotels/SKILL.md) | « Tous les hôtels près de l'Accor Arena affichent “Prix indisponible”. » |
 | [bundle-event-search](skills/bundle-event-search/SKILL.md) | « Le Zénith apparaît deux fois dans la recherche d'événements. » |
-| [bundle-share-email](skills/bundle-share-email/SKILL.md) | « L'e-mail de partage n'arrive jamais en production. » |
-| [bundle-env-check](skills/bundle-env-check/SKILL.md) | « Les événements marchent en local, mais Ticketmaster n'est jamais utilisé sur Vercel. » |
 | [bundle-site-test](skills/bundle-site-test/SKILL.md) | « Teste tout le site avant ce soir, compte compris, avec mon adresse de test. » (vrais voyages, inscription, connexion, mot de passe oublié, puis suppression du compte et des voyages de test) |
 | [bundle-e2e-flow](skills/bundle-e2e-flow/SKILL.md) | « Ajoute un test Playwright pour le changement d'hôtel. » |
 | [bundle-analytics-event](skills/bundle-analytics-event/SKILL.md) | « Suis les clics sur le nouveau bouton de réservation d'hôtel. » |
@@ -37,16 +33,7 @@ Utilisez ces skills depuis votre copie locale de l'application Bundle Events. Ch
 | [bundle-supabase-migration](skills/bundle-supabase-migration/SKILL.md) | « Ajoute une colonne user_id à la table bundles. » |
 | [bundle-release](skills/bundle-release/SKILL.md) | « Prépare la release de dev vers main. » ou « Pourquoi le merge dans main n’a publié aucune release ? » |
 | [bundle-pr](skills/bundle-pr/SKILL.md) | « Ouvre la PR de cette branche. » (template rempli, review demandée à Roland-HUON ou LuluH19) |
-| [bundle-pr-comments](skills/bundle-pr-comments/SKILL.md) | « Réponds aux commentaires de review sur ma PR. » (note d'attribution 🤖 en tête de chaque commentaire) |
 | [bundle-tags](skills/bundle-tags/SKILL.md) | « Crée les tags manquants depuis le dernier tag. » |
-
-## Revue par plusieurs modèles
-
-`bundle-council` demande à plusieurs modèles de relire le changement en lecture seule. Vous vérifiez chaque constat dans le code, vous corrigez, puis vous demandez un nouveau tour jusqu'à ce qu'ils soient d'accord. Il utilise trois fournisseurs si votre agent peut les joindre. Avec un seul abonnement, par exemple Claude Code seul, il utilise différents modèles de ce fournisseur et le précise dans les résultats.
-
-## Orchestration
-
-`bundle-orchestrate` mène une fonctionnalité du cadrage à la PR draft : tests gelés, code, contrôles, revue par le council. Il ne dépend d'aucun agent en particulier : il utilise l'outil de sous-agents du vôtre, ainsi que Git et `gh`. Installez-le avec `bundle-council`, `bundle-review`, `bundle-e2e-flow` et `bundle-babysit-pr`, qu'il appelle. Il autorise deux tours de correction, ne merge jamais de lui-même et garde son avancement dans le dossier Git, pour qu'une autre session puisse reprendre.
 
 ## Sécurité
 
